@@ -1,0 +1,588 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trainer Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        header {
+            background: #263b80;
+            color: white;
+            padding: 22px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            margin-top: 0;
+        }
+
+        .section {
+            background: white;
+            padding: 22px;
+            margin-bottom: 22px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow-x: auto;
+        }
+
+        h2 {
+            color: #263b80;
+            margin-top: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            min-width: 600px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 11px;
+            text-align: left;
+        }
+
+        th {
+            background: #263b80;
+            color: white;
+        }
+
+        label {
+            display: block;
+            margin-top: 14px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        button {
+            padding: 9px 14px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            margin: 3px;
+        }
+
+        .submit-btn {
+            background: #263b80;
+            margin-top: 16px;
+            padding: 12px 20px;
+        }
+
+        .approve-btn {
+            background: #16834a;
+        }
+
+        .reject-btn {
+            background: #d93636;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .message {
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .logout {
+            color: white;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .section {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Trainer Dashboard</h1>
+    <p>Attendance and Leave Tracking System</p>
+    <p>Welcome, Trainer!</p>
+    <a href="/" class="logout">Logout</a>
+</header>
+
+
+<!-- ASSIGNED BATCHES -->
+<div class="section">
+    <h2>My Assigned Batches</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Batch ID</th>
+                <th>Batch Name</th>
+                <th>Course Name</th>
+                <th>Start Date</th>
+                <th>End Date</th>
+            </tr>
+        </thead>
+
+        <tbody id="batchTable">
+            <tr><td colspan="5">Loading batches...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+
+<!-- LEARNERS -->
+<div class="section">
+    <h2>My Learners</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Learner ID</th>
+                <th>Learner Name</th>
+                <th>Email</th>
+                <th>Batch Name</th>
+            </tr>
+        </thead>
+
+        <tbody id="learnerTable">
+            <tr><td colspan="4">Loading learners...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+
+<!-- ATTENDANCE MANAGEMENT -->
+<div class="section">
+    <h2>Attendance Management</h2>
+
+    <form id="attendanceForm">
+
+        <label for="attendanceDate">Attendance Date</label>
+        <input type="date" id="attendanceDate" required>
+
+        <label for="learnerSelect">Select Learner</label>
+        <select id="learnerSelect" required>
+            <option value="">Select Learner</option>
+        </select>
+
+        <label for="attendanceStatus">Attendance Status</label>
+        <select id="attendanceStatus" required>
+            <option value="">Select Status</option>
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+            <option value="Late">Late</option>
+            <option value="On Leave">On Leave</option>
+        </select>
+
+        <button type="submit" class="submit-btn">Mark Attendance</button>
+
+    </form>
+
+    <p id="attendanceMessage" class="message"></p>
+</div>
+
+
+<!-- ATTENDANCE HISTORY -->
+<div class="section">
+    <h2>Attendance History</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Attendance ID</th>
+                <th>Learner Name</th>
+                <th>Batch Name</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Created At</th>
+            </tr>
+        </thead>
+
+        <tbody id="attendanceHistoryTable">
+            <tr><td colspan="6">Loading attendance history...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+
+<!-- LEAVE APPLICATIONS -->
+<div class="section">
+    <h2>Leave Applications</h2>
+
+    <p>Review learner leave requests and approve or reject them.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Leave ID</th>
+                <th>Learner Name</th>
+                <th>Batch Name</th>
+                <th>Leave Type</th>
+                <th>From Date</th>
+                <th>To Date</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="leaveTable">
+            <tr><td colspan="9">Loading leave applications...</td></tr>
+        </tbody>
+    </table>
+
+    <p id="leaveMessage" class="message"></p>
+</div>
+
+
+<script>
+
+// FORMAT DATES
+function formatDate(value) {
+    if (!value) return "";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) {
+        return value;
+    }
+
+    return date.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC"
+    });
+}
+
+
+// LOAD ASSIGNED BATCHES
+async function loadBatches() {
+    try {
+        const response = await fetch("/trainer-batches");
+        const batches = await response.json();
+
+        const table = document.getElementById("batchTable");
+        table.innerHTML = "";
+
+        if (!batches.length) {
+            table.innerHTML = '<tr><td colspan="5">No batches found</td></tr>';
+            return;
+        }
+
+        batches.forEach(batch => {
+            const row = document.createElement("tr");
+
+            [
+                batch.batch_id,
+                batch.batch_name,
+                batch.course_name,
+                formatDate(batch.start_date),
+                formatDate(batch.end_date)
+            ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "";
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+        });
+
+    } catch (error) {
+        document.getElementById("batchTable").innerHTML =
+            '<tr><td colspan="5">Unable to load batches</td></tr>';
+    }
+}
+
+
+// LOAD LEARNERS
+async function loadLearners() {
+    try {
+        const response = await fetch("/trainer-learners");
+        const learners = await response.json();
+
+        const table = document.getElementById("learnerTable");
+        const select = document.getElementById("learnerSelect");
+
+        table.innerHTML = "";
+        select.innerHTML = '<option value="">Select Learner</option>';
+
+        if (!learners.length) {
+            table.innerHTML = '<tr><td colspan="4">No learners found</td></tr>';
+            return;
+        }
+
+        learners.forEach(learner => {
+            const row = document.createElement("tr");
+
+            [
+                learner.learner_id,
+                learner.full_name,
+                learner.email,
+                learner.batch_name
+            ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "";
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+
+            const option = document.createElement("option");
+            option.value = learner.learner_id + "|" + learner.batch_id;
+            option.textContent = learner.full_name + " - " + learner.batch_name;
+            select.appendChild(option);
+        });
+
+    } catch (error) {
+        document.getElementById("learnerTable").innerHTML =
+            '<tr><td colspan="4">Unable to load learners</td></tr>';
+    }
+}
+
+
+// MARK ATTENDANCE
+document.getElementById("attendanceForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const selected = document.getElementById("learnerSelect").value;
+
+    if (!selected) {
+        return;
+    }
+
+    const parts = selected.split("|");
+
+    const attendanceData = {
+        learner_id: Number(parts[0]),
+        batch_id: Number(parts[1]),
+        attendance_date: document.getElementById("attendanceDate").value,
+        attendance_status: document.getElementById("attendanceStatus").value
+    };
+
+    const message = document.getElementById("attendanceMessage");
+
+    try {
+        const response = await fetch("/mark-attendance", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(attendanceData)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to mark attendance");
+        }
+
+        message.style.color = "green";
+        message.innerText = data.message;
+
+        document.getElementById("attendanceForm").reset();
+
+        loadAttendanceHistory();
+
+    } catch (error) {
+        message.style.color = "red";
+        message.innerText = error.message;
+    }
+});
+
+
+// LOAD ATTENDANCE HISTORY
+async function loadAttendanceHistory() {
+    try {
+        const response = await fetch("/attendance-history");
+        const records = await response.json();
+
+        const table = document.getElementById("attendanceHistoryTable");
+        table.innerHTML = "";
+
+        if (!records.length) {
+            table.innerHTML =
+                '<tr><td colspan="6">No attendance records found</td></tr>';
+            return;
+        }
+
+        records.forEach(record => {
+            const row = document.createElement("tr");
+
+            [
+                record.attendance_id,
+                record.full_name,
+                record.batch_name,
+                formatDate(record.attendance_date),
+                record.attendance_status,
+                record.created_at
+            ].forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "";
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+        });
+
+    } catch (error) {
+        document.getElementById("attendanceHistoryTable").innerHTML =
+            '<tr><td colspan="6">Unable to load attendance history</td></tr>';
+    }
+}
+
+
+// LOAD LEAVE APPLICATIONS
+async function loadLeaveApplications() {
+    try {
+        const response = await fetch("/trainer-leave-applications");
+        const leaves = await response.json();
+
+        if (!response.ok) {
+            throw new Error(leaves.error || "Unable to load leave applications");
+        }
+
+        const table = document.getElementById("leaveTable");
+        table.innerHTML = "";
+
+        if (!leaves.length) {
+            table.innerHTML =
+                '<tr><td colspan="9">No leave applications found</td></tr>';
+            return;
+        }
+
+        leaves.forEach(leave => {
+            const row = document.createElement("tr");
+
+            const values = [
+                leave.leave_id,
+                leave.learner_name,
+                leave.batch_name,
+                leave.leave_type,
+                formatDate(leave.from_date),
+                formatDate(leave.to_date),
+                leave.reason,
+                leave.leave_status
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value ?? "";
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement("td");
+
+            if (leave.leave_status === "Pending") {
+                const approveButton = document.createElement("button");
+                approveButton.textContent = "Approve";
+                approveButton.className = "approve-btn";
+
+                approveButton.addEventListener("click", () => {
+                    updateLeaveStatus(leave.leave_id, "Approved");
+                });
+
+                const rejectButton = document.createElement("button");
+                rejectButton.textContent = "Reject";
+                rejectButton.className = "reject-btn";
+
+                rejectButton.addEventListener("click", () => {
+                    updateLeaveStatus(leave.leave_id, "Rejected");
+                });
+
+                actionCell.appendChild(approveButton);
+                actionCell.appendChild(rejectButton);
+
+            } else {
+                actionCell.textContent = "Already Processed";
+            }
+
+            row.appendChild(actionCell);
+            table.appendChild(row);
+        });
+
+    } catch (error) {
+        document.getElementById("leaveTable").innerHTML =
+            '<tr><td colspan="9">Unable to load leave applications</td></tr>';
+
+        document.getElementById("leaveMessage").innerText = error.message;
+    }
+}
+
+
+// APPROVE OR REJECT LEAVE
+async function updateLeaveStatus(leaveId, status) {
+    const message = document.getElementById("leaveMessage");
+
+    const confirmed = confirm(
+        "Are you sure you want to " + status.toLowerCase() +
+        " this leave application?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const response = await fetch("/update-leave-status", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                leave_id: leaveId,
+                status: status,
+                remarks: ""
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Unable to update leave status");
+        }
+
+        message.style.color = "green";
+        message.innerText = data.message;
+
+        loadLeaveApplications();
+
+    } catch (error) {
+        message.style.color = "red";
+        message.innerText = error.message;
+    }
+}
+
+
+// LOAD ALL DASHBOARD DATA
+loadBatches();
+loadLearners();
+loadAttendanceHistory();
+loadLeaveApplications();
+
+</script>
+
+</body>
+</html>

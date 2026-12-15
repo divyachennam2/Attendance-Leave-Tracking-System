@@ -1,0 +1,963 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6f9;
+            color: #333;
+        }
+
+        header {
+            background: #243b55;
+            color: white;
+            padding: 18px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 { margin: 0; }
+
+        button {
+            background: #2878c8;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 4px;
+        }
+
+        button:hover { background: #155a9c; }
+        .logout { background: #d94343; }
+
+        nav {
+            background: white;
+            padding: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            box-shadow: 0 2px 5px #ddd;
+        }
+
+        nav button {
+            background: #e8eef5;
+            color: #243b55;
+        }
+
+        nav button:hover { background: #cbdced; }
+
+        main { padding: 22px; }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin: 20px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 9px;
+            box-shadow: 0 2px 7px #ddd;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: #52677d;
+        }
+
+        .card p {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 0;
+            color: #243b55;
+        }
+
+        .panel {
+            background: white;
+            padding: 20px;
+            margin: 18px 0;
+            border-radius: 9px;
+            box-shadow: 0 2px 7px #ddd;
+        }
+
+        input, select, textarea {
+            padding: 10px;
+            margin: 7px 5px 7px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            max-width: 100%;
+        }
+
+        textarea {
+            width: 300px;
+            height: 65px;
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 11px;
+            text-align: left;
+        }
+
+        th { background: #eaf0f6; }
+        .table-wrap { overflow-x: auto; }
+        .message { margin: 10px 0; font-weight: bold; }
+
+        @media(max-width: 600px) {
+            main { padding: 10px; }
+            header { padding: 15px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>Admin Dashboard</h2>
+    <button class="logout" onclick="logout()">Logout</button>
+</header>
+
+<nav>
+    <button onclick="showSection('dashboard')">Dashboard</button>
+    <button onclick="showSection('learners')">Manage Learners</button>
+    <button onclick="showSection('trainers')">Manage Trainers</button>
+    <button onclick="showSection('batches')">Manage Batches</button>
+    <button onclick="showSection('assignments')">Assign Trainers</button>
+    <button onclick="showSection('attendance')">View Attendance</button>
+    <button onclick="showSection('leaves')">Manage Leaves</button>
+    <button onclick="showSection('holidays')">Holiday Management</button>
+    <button onclick="showSection('reports')">View Reports</button>
+</nav>
+
+<main>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="section active">
+    <h2>Dashboard Overview</h2>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Learners</h3>
+            <p id="totalLearners">0</p>
+        </div>
+        <div class="card">
+            <h3>Total Trainers</h3>
+            <p id="totalTrainers">0</p>
+        </div>
+        <div class="card">
+            <h3>Total Batches</h3>
+            <p id="totalBatches">0</p>
+        </div>
+        <div class="card">
+            <h3>Pending Leaves</h3>
+            <p id="pendingLeaves">0</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Welcome, Admin!</h3>
+        <p>Use the menu above to manage learners, trainers, batches, attendance, leaves and holidays.</p>
+    </div>
+</section>
+
+<!-- LEARNERS -->
+<section id="learners" class="section">
+    <h2>Manage Learners</h2>
+
+    <div class="panel">
+        <h3>Add Learner</h3>
+        <form id="learnerForm">
+            <input id="learnerName" placeholder="Full Name" required>
+            <input id="learnerEmail" type="email" placeholder="Email" required>
+            <input id="learnerPassword" type="password" placeholder="Password" required>
+            <select id="learnerBatch" required>
+                <option value="">Select Batch</option>
+            </select>
+            <button type="submit">Add Learner</button>
+        </form>
+        <p id="learnerMessage" class="message"></p>
+    </div>
+
+    <div class="panel">
+        <h3>All Learners</h3>
+        <button onclick="loadLearners()">Refresh</button>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Name</th><th>Email</th><th>Batch</th>
+                    </tr>
+                </thead>
+                <tbody id="learnersTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- TRAINERS -->
+<section id="trainers" class="section">
+    <h2>Manage Trainers</h2>
+
+    <div class="panel">
+        <h3>Add Trainer</h3>
+        <form id="trainerForm">
+            <input id="trainerName" placeholder="Full Name" required>
+            <input id="trainerEmail" type="email" placeholder="Email" required>
+            <input id="trainerPassword" type="password" placeholder="Password" required>
+            <button type="submit">Add Trainer</button>
+        </form>
+        <p id="trainerMessage" class="message"></p>
+    </div>
+
+    <div class="panel">
+        <h3>All Trainers</h3>
+        <button onclick="loadTrainers()">Refresh</button>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Name</th><th>Email</th></tr>
+                </thead>
+                <tbody id="trainersTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- BATCHES -->
+<section id="batches" class="section">
+    <h2>Manage Batches</h2>
+
+    <div class="panel">
+        <h3>Add Batch</h3>
+        <form id="batchForm">
+            <input id="batchName" placeholder="Batch Name" required>
+            <input id="courseName" placeholder="Course Name" required>
+            <label>Start Date</label>
+            <input id="startDate" type="date" required>
+            <label>End Date</label>
+            <input id="endDate" type="date" required>
+            <button type="submit">Add Batch</button>
+        </form>
+        <p id="batchMessage" class="message"></p>
+    </div>
+
+    <div class="panel">
+        <h3>All Batches</h3>
+        <button onclick="loadBatches()">Refresh</button>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Batch</th><th>Course</th>
+                        <th>Start Date</th><th>End Date</th>
+                    </tr>
+                </thead>
+                <tbody id="batchesTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- TRAINER ASSIGNMENT -->
+<section id="assignments" class="section">
+    <h2>Assign Trainers to Batches</h2>
+
+    <div class="panel">
+        <h3>Assign Trainer</h3>
+        <form id="assignmentForm">
+            <label>Select Trainer</label>
+            <select id="assignTrainerId" required>
+                <option value="">Select Trainer</option>
+            </select>
+
+            <label>Select Batch</label>
+            <select id="assignBatchId" required>
+                <option value="">Select Batch</option>
+            </select>
+
+            <button type="submit">Assign Trainer</button>
+        </form>
+        <p id="assignmentMessage" class="message"></p>
+    </div>
+
+    <div class="panel">
+        <h3>Trainer Batch Assignments</h3>
+        <button onclick="loadAssignments()">Refresh</button>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Assignment ID</th><th>Trainer</th><th>Batch</th>
+                    </tr>
+                </thead>
+                <tbody id="assignmentsTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- ATTENDANCE -->
+<section id="attendance" class="section">
+    <h2>All Attendance Records</h2>
+
+    <div class="panel">
+        <button onclick="loadAttendance()">Refresh</button>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Learner</th>
+                        <th>Batch</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- LEAVES -->
+<section id="leaves" class="section">
+    <h2>Manage Leave Applications</h2>
+
+    <div class="panel">
+        <p>Admin can approve or reject leave applications.</p>
+        <button onclick="loadLeaves()">Refresh Leave Applications</button>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Leave ID</th><th>Learner</th><th>Batch</th>
+                        <th>Leave Type</th><th>From</th><th>To</th>
+                        <th>Reason</th><th>Status</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="leavesTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- HOLIDAY MANAGEMENT -->
+<section id="holidays" class="section">
+    <h2>Holiday Management</h2>
+
+    <div class="panel">
+        <h3>Add New Holiday</h3>
+
+        <form id="holidayForm">
+            <input id="holidayName" type="text" placeholder="Holiday Name" required>
+
+            <label>Holiday Date</label>
+            <input id="holidayDate" type="date" required>
+
+            <textarea id="holidayDescription" placeholder="Holiday Description"></textarea>
+
+            <button type="submit">Add Holiday</button>
+        </form>
+
+        <p id="holidayMessage" class="message"></p>
+    </div>
+
+    <div class="panel">
+        <h3>All Holidays</h3>
+
+        <button onclick="loadHolidays()">Refresh Holidays</button>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Holiday ID</th>
+                        <th>Holiday Name</th>
+                        <th>Holiday Date</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+
+                <tbody id="holidaysTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- REPORTS -->
+<section id="reports" class="section">
+    <h2>View Reports</h2>
+
+    <div class="panel">
+        <button onclick="loadReports()">Generate Reports</button>
+
+        <h3>Attendance Summary</h3>
+        <div class="cards">
+            <div class="card"><h3>Present</h3><p id="reportPresent">0</p></div>
+            <div class="card"><h3>Absent</h3><p id="reportAbsent">0</p></div>
+            <div class="card"><h3>Late</h3><p id="reportLate">0</p></div>
+            <div class="card"><h3>On Leave</h3><p id="reportOnLeave">0</p></div>
+        </div>
+
+        <h3>Learner-wise Attendance Report</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Learner</th><th>Batch</th><th>Present</th>
+                        <th>Absent</th><th>Late</th><th>On Leave</th>
+                        <th>Total Records</th><th>Attendance %</th>
+                    </tr>
+                </thead>
+                <tbody id="reportTable"></tbody>
+            </table>
+        </div>
+
+        <h3>Leave Summary</h3>
+        <div class="cards">
+            <div class="card"><h3>Pending</h3><p id="reportPending">0</p></div>
+            <div class="card"><h3>Approved</h3><p id="reportApproved">0</p></div>
+            <div class="card"><h3>Rejected</h3><p id="reportRejected">0</p></div>
+        </div>
+    </div>
+</section>
+
+</main>
+
+<script>
+const API = "";
+
+async function getData(url) {
+    const response = await fetch(API + url);
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || data.message || "Request failed");
+    }
+
+    return data;
+}
+
+async function postData(url, body) {
+    const response = await fetch(API + url, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(body)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || data.message || "Request failed");
+    }
+
+    return data;
+}
+
+function showSection(id) {
+    document.querySelectorAll(".section").forEach(section => {
+        section.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+
+    if (id === "dashboard") loadStats();
+    if (id === "learners") loadLearners();
+    if (id === "trainers") loadTrainers();
+    if (id === "batches") loadBatches();
+
+    if (id === "assignments") {
+        loadTrainers();
+        loadBatches();
+        loadAssignments();
+    }
+
+    if (id === "attendance") loadAttendance();
+    if (id === "leaves") loadLeaves();
+    if (id === "holidays") loadHolidays();
+    if (id === "reports") loadReports();
+}
+
+function logout() {
+    window.location.href = "/";
+}
+
+async function loadStats() {
+    try {
+        const data = await getData("/admin-stats");
+
+        document.getElementById("totalLearners").textContent = data.total_learners ?? 0;
+        document.getElementById("totalTrainers").textContent = data.total_trainers ?? 0;
+        document.getElementById("totalBatches").textContent = data.total_batches ?? 0;
+        document.getElementById("pendingLeaves").textContent = data.pending_leaves ?? 0;
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+async function loadBatches() {
+    try {
+        const data = await getData("/admin-all-batches");
+
+        const table = document.getElementById("batchesTable");
+        const learnerSelect = document.getElementById("learnerBatch");
+        const assignSelect = document.getElementById("assignBatchId");
+
+        table.innerHTML = "";
+        learnerSelect.innerHTML = '<option value="">Select Batch</option>';
+        assignSelect.innerHTML = '<option value="">Select Batch</option>';
+
+        data.forEach(batch => {
+            table.innerHTML += `
+                <tr>
+                    <td>${batch.batch_id}</td>
+                    <td>${batch.batch_name}</td>
+                    <td>${batch.course_name}</td>
+                    <td>${batch.start_date ?? ""}</td>
+                    <td>${batch.end_date ?? ""}</td>
+                </tr>`;
+
+            const option = `<option value="${batch.batch_id}">${batch.batch_name}</option>`;
+            learnerSelect.innerHTML += option;
+            assignSelect.innerHTML += option;
+        });
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+async function loadLearners() {
+    try {
+        const data = await getData("/admin-learners");
+        const table = document.getElementById("learnersTable");
+        table.innerHTML = "";
+
+        data.forEach(item => {
+            table.innerHTML += `
+                <tr>
+                    <td>${item.learner_id}</td>
+                    <td>${item.full_name}</td>
+                    <td>${item.email}</td>
+                    <td>${item.batch_name ?? ""}</td>
+                </tr>`;
+        });
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+async function loadTrainers() {
+    try {
+        const data = await getData("/admin-trainers");
+        const table = document.getElementById("trainersTable");
+        const select = document.getElementById("assignTrainerId");
+
+        table.innerHTML = "";
+        select.innerHTML = '<option value="">Select Trainer</option>';
+
+        data.forEach(item => {
+            table.innerHTML += `
+                <tr>
+                    <td>${item.trainer_id}</td>
+                    <td>${item.full_name}</td>
+                    <td>${item.email}</td>
+                </tr>`;
+
+            select.innerHTML += `
+                <option value="${item.trainer_id}">${item.full_name}</option>`;
+        });
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+/* LOAD ATTENDANCE */
+async function loadAttendance() {
+    try {
+        const data = await getData("/admin-attendance");
+        const table = document.getElementById("attendanceTable");
+        table.innerHTML = "";
+
+        data.forEach(item => {
+            table.innerHTML += `
+                <tr>
+                    <td>${item.attendance_id}</td>
+                    <td>${item.learner_name}</td>
+                    <td>${item.batch_name}</td>
+                    <td>${item.attendance_date}</td>
+                    <td>${item.attendance_status}</td>
+                    <td>
+                        <button onclick="correctAttendance(${item.attendance_id}, '${item.attendance_status}')">
+                            Edit
+                        </button>
+                    </td>
+                </tr>`;
+        });
+    } catch (error) {
+        console.error(error);
+        alert("Attendance loading failed: " + error.message);
+    }
+}
+
+/* CORRECT ATTENDANCE */
+async function correctAttendance(id, currentStatus) {
+    const allowedStatuses = ["Present", "Absent", "Late", "On Leave"];
+
+    const newStatus = prompt(
+        "Enter new status: Present, Absent, Late, or On Leave",
+        currentStatus
+    );
+
+    if (newStatus === null) return;
+
+    const selectedStatus = newStatus.trim();
+
+    if (!allowedStatuses.includes(selectedStatus)) {
+        alert("Please enter a valid attendance status.");
+        return;
+    }
+
+    if (selectedStatus === currentStatus) {
+        alert("The selected status is already the current status.");
+        return;
+    }
+
+    const reason = prompt("Enter the reason for correcting attendance:");
+
+    if (reason === null || !reason.trim()) {
+        alert("Correction reason is required.");
+        return;
+    }
+
+    try {
+        const result = await postData("/admin-correct-attendance", {
+            attendance_id: id,
+            attendance_status: selectedStatus,
+            reason: reason.trim()
+        });
+
+        alert(result.message || "Attendance corrected successfully.");
+
+        await loadAttendance();
+        await loadReports();
+
+    } catch (error) {
+        alert("Correction failed: " + error.message);
+    }
+}
+
+/* LOAD LEAVES */
+async function loadLeaves() {
+    try {
+        const data = await getData("/admin-leave-applications");
+        const table = document.getElementById("leavesTable");
+        table.innerHTML = "";
+
+        data.forEach(item => {
+            const action = item.leave_status === "Pending"
+                ? `<button onclick="changeLeave(${item.leave_id}, 'Approved')">Approve</button>
+                   <button onclick="changeLeave(${item.leave_id}, 'Rejected')">Reject</button>`
+                : item.leave_status;
+
+            table.innerHTML += `
+                <tr>
+                    <td>${item.leave_id}</td>
+                    <td>${item.learner_name}</td>
+                    <td>${item.batch_name}</td>
+                    <td>${item.leave_type}</td>
+                    <td>${item.from_date}</td>
+                    <td>${item.to_date}</td>
+                    <td>${item.reason}</td>
+                    <td>${item.leave_status}</td>
+                    <td>${action}</td>
+                </tr>`;
+        });
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+async function changeLeave(id, status) {
+    try {
+        const result = await postData("/admin-change-leave-status", {
+            leave_id: id,
+            status: status
+        });
+
+        alert(result.message || "Leave status updated successfully");
+
+        await loadLeaves();
+        await loadStats();
+        await loadReports();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+/* LOAD ASSIGNMENTS */
+async function loadAssignments() {
+    try {
+        const data = await getData("/admin-trainer-assignments");
+        const table = document.getElementById("assignmentsTable");
+        table.innerHTML = "";
+
+        data.forEach(item => {
+            table.innerHTML += `
+                <tr>
+                    <td>${item.assignment_id}</td>
+                    <td>${item.trainer_name}</td>
+                    <td>${item.batch_name}</td>
+                </tr>`;
+        });
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+/* ADD TRAINER ASSIGNMENT */
+document.getElementById("assignmentForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    try {
+        const result = await postData("/admin-assign-trainer", {
+            trainer_id: document.getElementById("assignTrainerId").value,
+            batch_id: document.getElementById("assignBatchId").value
+        });
+
+        document.getElementById("assignmentMessage").textContent = result.message;
+        this.reset();
+        loadAssignments();
+
+    } catch (error) {
+        document.getElementById("assignmentMessage").textContent = error.message;
+    }
+});
+
+/* ADD LEARNER */
+document.getElementById("learnerForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    try {
+        const result = await postData("/admin-learners", {
+            full_name: document.getElementById("learnerName").value,
+            email: document.getElementById("learnerEmail").value,
+            password: document.getElementById("learnerPassword").value,
+            batch_id: document.getElementById("learnerBatch").value
+        });
+
+        document.getElementById("learnerMessage").textContent = result.message;
+        this.reset();
+        loadLearners();
+        loadStats();
+
+    } catch (error) {
+        document.getElementById("learnerMessage").textContent = error.message;
+    }
+});
+
+/* ADD TRAINER */
+document.getElementById("trainerForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    try {
+        const result = await postData("/admin-trainers", {
+            full_name: document.getElementById("trainerName").value,
+            email: document.getElementById("trainerEmail").value,
+            password: document.getElementById("trainerPassword").value
+        });
+
+        document.getElementById("trainerMessage").textContent = result.message;
+        this.reset();
+        loadTrainers();
+        loadStats();
+
+    } catch (error) {
+        document.getElementById("trainerMessage").textContent = error.message;
+    }
+});
+
+/* ADD BATCH */
+document.getElementById("batchForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    try {
+        const result = await postData("/admin-batches", {
+            batch_name: document.getElementById("batchName").value,
+            course_name: document.getElementById("courseName").value,
+            start_date: document.getElementById("startDate").value,
+            end_date: document.getElementById("endDate").value
+        });
+
+        document.getElementById("batchMessage").textContent = result.message;
+        this.reset();
+        loadBatches();
+        loadStats();
+
+    } catch (error) {
+        document.getElementById("batchMessage").textContent = error.message;
+    }
+});
+
+/* LOAD HOLIDAYS */
+async function loadHolidays() {
+    try {
+        const data = await getData("/admin-holidays");
+        const table = document.getElementById("holidaysTable");
+
+        table.innerHTML = "";
+
+        if (data.length === 0) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="4">No holidays added yet.</td>
+                </tr>`;
+            return;
+        }
+
+        data.forEach(item => {
+            table.innerHTML += `
+                <tr>
+                    <td>${item.holiday_id}</td>
+                    <td>${item.holiday_name}</td>
+                    <td>${item.holiday_date}</td>
+                    <td>${item.description ?? ""}</td>
+                </tr>`;
+        });
+
+    } catch (error) {
+        alert("Holiday loading failed: " + error.message);
+    }
+}
+
+/* ADD HOLIDAY */
+document.getElementById("holidayForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    try {
+        const result = await postData("/admin-holidays", {
+            holiday_name: document.getElementById("holidayName").value.trim(),
+            holiday_date: document.getElementById("holidayDate").value,
+            description: document.getElementById("holidayDescription").value.trim()
+        });
+
+        document.getElementById("holidayMessage").textContent =
+            result.message || "Holiday added successfully.";
+
+        this.reset();
+
+        await loadHolidays();
+
+    } catch (error) {
+        document.getElementById("holidayMessage").textContent =
+            "Error: " + error.message;
+    }
+});
+
+/* LOAD REPORTS - UPDATED API */
+async function loadReports() {
+    try {
+        const reports = await getData("/admin-reports");
+        const leaves = await getData("/admin-leave-applications");
+
+        const summary = {
+            Present: 0,
+            Absent: 0,
+            Late: 0,
+            "On Leave": 0
+        };
+
+        const table = document.getElementById("reportTable");
+        table.innerHTML = "";
+
+        if (reports.length === 0) {
+            table.innerHTML = `
+                <tr>
+                    <td colspan="8">No attendance reports available.</td>
+                </tr>`;
+        }
+
+        reports.forEach(item => {
+            summary.Present += Number(item.present || 0);
+            summary.Absent += Number(item.absent || 0);
+            summary.Late += Number(item.late || 0);
+            summary["On Leave"] += Number(item.on_leave || 0);
+
+            table.innerHTML += `
+                <tr>
+                    <td>${item.learner_name}</td>
+                    <td>${item.batch_name}</td>
+                    <td>${item.present}</td>
+                    <td>${item.absent}</td>
+                    <td>${item.late}</td>
+                    <td>${item.on_leave}</td>
+                    <td>${item.total_records}</td>
+                    <td>${Number(item.percentage).toFixed(2)}%</td>
+                </tr>`;
+        });
+
+        document.getElementById("reportPresent").textContent = summary.Present;
+        document.getElementById("reportAbsent").textContent = summary.Absent;
+        document.getElementById("reportLate").textContent = summary.Late;
+        document.getElementById("reportOnLeave").textContent = summary["On Leave"];
+
+        // Leave Summary
+        const leaveSummary = {
+            Pending: 0,
+            Approved: 0,
+            Rejected: 0
+        };
+
+        leaves.forEach(item => {
+            if (leaveSummary[item.leave_status] !== undefined) {
+                leaveSummary[item.leave_status]++;
+            }
+        });
+
+        document.getElementById("reportPending").textContent = leaveSummary.Pending;
+        document.getElementById("reportApproved").textContent = leaveSummary.Approved;
+        document.getElementById("reportRejected").textContent = leaveSummary.Rejected;
+
+    } catch (error) {
+        alert("Report loading failed: " + error.message);
+        console.error(error);
+    }
+}
+
+/* INITIAL LOAD */
+loadStats();
+loadLearners();
+loadTrainers();
+loadBatches();
+
+</script>
+
+</body>
+</html>
